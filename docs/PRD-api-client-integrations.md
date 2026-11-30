@@ -72,7 +72,7 @@ knowledge, not data.
 
 ### 3.1 Client skill foundation (Priority 1)
 
-- **FR-BASE-1:** The product shall provide an Agent Skill adhering to the [Agent Skills
+- **FR-BASE-1:** The product SHALL provide an Agent Skill adhering to the [Agent Skills
   specification](https://agentskills.io/specification).
 - **FR-BASE-2:** The product SHALL provide an API Client base skill covering authentication, token handling
   and acquisition, authorization, and metadata discovery.
@@ -112,17 +112,12 @@ knowledge, not data.
 
 ### 3.5 API specification knowledge (experimental)
 
-- **FR-SPEC-1:** The team SHOULD evaluate two approaches to giving an assistant targeted access to the
-  Resources and Descriptors OpenAPI specifications without loading the full spec: (A) a local SQLite vector
-  search (to be built with true embeddings; the keyword search in open PR #30 uses SQLite FTS5 with BM25 and
-  can serve as a keyword-search baseline); (B) a Markdown "wiki" knowledge graph, with `index.md` as table of
-  contents linking to detailed files, delivered as an Agent Skill.
-- **FR-SPEC-2:** An analysis of approach B versus A SHALL be provided at project start, before approach A is
-  built.
-- **FR-SPEC-3:** Both approaches SHOULD be implemented if time permits, along with a documented experiment
-  design for comparing output quality.
+- **FR-SPEC-1:** The product SHALL give an assistant targeted access to the Resources and Descriptors OpenAPI
+  specifications without loading the full spec, through a Markdown knowledge graph delivered as an Agent
+  Skill: an `index.md` table of contents linking to detailed files. The assistant SHALL be able to find a
+  resource from a natural-language description when the developer does not know its exact name (see [ADR
+  0001](adr/0001-api-spec-similarity-search.md)).
 - **FR-SPEC-4:** Composite and extension specifications SHALL NOT be indexed in this release.
-- **FR-SPEC-5:** If embeddings are used, a local embedding option SHOULD be used when a simple path exists.
 
 ### 3.6 Code Review skill (stretch)
 
@@ -180,8 +175,7 @@ knowledge, not data.
 | Pull guidance files | Paging, change queries, incremental sync | Loaded on demand |
 | Response troubleshooting reference | HTTP status and Ed-Fi error explanations | Part of base or linked file |
 | Code Review skill | Anti-pattern review of existing integration code | Stretch |
-| API spec lookup, approach A | Local SQLite vector index of Resources and Descriptors specs | Experimental |
-| API spec lookup, approach B | Markdown knowledge graph (`index.md` plus linked files) as a skill | Experimental |
+| API spec lookup skill | Markdown knowledge graph (`index.md` plus linked files) of the Resources and Descriptors specs | Experimental |
 | Test harnesses | Claude Code, GitHub Copilot | Required validation targets |
 
 Runtime: local files loaded by the harness. Data ownership: skill content is owned by the Alliance repo; no
@@ -198,16 +192,12 @@ user data is processed.
 - Data Standard Extension Builder skills: a separate product for API host providers, with its own
   [PRD](./PRD-extension-builder.md).
 - Semantic layer / data MCP server: belongs in a separate product.
-- Community contribution and governance process (target Q1 2027).
 - Remote or hosted servers.
 - Skills cannot replace developers' understanding of their own source system's semantics.
 
 ## 7. Open questions
 
-- **Q-1:** Which spec lookup approach (A or B) will be built first? Pending the analysis in FR-SPEC-2.
-- **Q-2:** How will the quality comparison between the vector search and Markdown knowledge graph approaches
-  be measured (tasks, rubric, models)? Left open.
-- **Q-3:** Skill discovery, vetting and maintenance model for community contributions.
+There are no open questions.
 
 ## 8. Glossary
 
