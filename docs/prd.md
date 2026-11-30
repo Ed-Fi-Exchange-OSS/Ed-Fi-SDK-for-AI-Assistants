@@ -1,8 +1,9 @@
 # PRD: Ed-Fi Agent Skills for API Client Integrations
 
-- **Status:** Draft v0.1
+- **Status:** Published
 - **Owner:** Stephen Fuqua (Ed-Fi Alliance)
 - **Repository:** Ed-Fi-Exchange-OSS/Ed-Fi-SDK-for-AI-Assistants
+- **Version:** 1.0.0
 
 ## 1. Product overview
 
