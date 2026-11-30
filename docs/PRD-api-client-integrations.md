@@ -72,16 +72,18 @@ knowledge, not data.
 
 ### 3.1 Client skill foundation (Priority 1)
 
-- **FR-BASE-1:** The product SHALL provide an API Client base skill covering authentication, token handling
+- **FR-BASE-1:** The product shall provide an Agent Skill adhering to the [Agent Skills
+  specification](https://agentskills.io/specification).
+- **FR-BASE-2:** The product SHALL provide an API Client base skill covering authentication, token handling
   and acquisition, authorization, and metadata discovery.
-- **FR-BASE-2:** The base skill SHALL use progressive disclosure; for example, it SHALL determine whether the
+- **FR-BASE-3:** The base skill SHALL use progressive disclosure; for example, it SHALL determine whether the
   developer is building a push or pull integration and direct the assistant to the corresponding detailed
   guidance, without loading both into context.
-- **FR-BASE-3:** The base skill SHALL cover error handling in code, including retry, backoff and token-expiry
+- **FR-BASE-4:** The base skill SHALL cover error handling in code, including retry, backoff and token-expiry
   handling.
-- **FR-BASE-4:** The base skill SHALL provide guidance for diagnosing specific API responses, including at
+- **FR-BASE-5:** The base skill SHALL provide guidance for diagnosing specific API responses, including at
   least 400, 401, 403, 404, 409, 412, 429 and 5xx, with the cause and recommended handling for each.
-- **FR-BASE-5:** The skill content SHALL carry over relevant knowledge from the existing `sdk-as-mcp` server
+- **FR-BASE-6:** The skill content SHALL carry over relevant knowledge from the existing `sdk-as-mcp` server
   and the Client Developers' Guide, and SHALL be reorganized rather than copied verbatim where structure
   conflicts with progressive disclosure.
 
