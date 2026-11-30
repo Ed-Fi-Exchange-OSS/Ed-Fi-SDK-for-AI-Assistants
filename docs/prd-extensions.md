@@ -1,24 +1,9 @@
 # PRD: Ed-Fi Agent Skills for Data Standard Extensions
 
-- **Status:** Draft v0.1
+- **Status:** Draft
 - **Owner:** Stephen Fuqua (Ed-Fi Alliance)
 - **Repository:** Ed-Fi-Exchange-OSS/Ed-Fi-SDK-for-AI-Assistants
-- **Sources:**
-  - [How To: Extend the Ed-Fi API - Alternative Education Program
-    Example](https://docs.ed-fi.org/reference/ed-fi-api/8/how-to-guides/how-to-extend-the-ed-fi-ods-api-alternative-education-program-example/)
-    (Ed-Fi API 8.1)
-  - [How To: Extend the Ed-Fi API - Student Transcript
-    Example](https://docs.ed-fi.org/reference/ed-fi-api/8/how-to-guides/how-to-extend-the-ed-fi-ods-api-student-transcript-example/)
-    (Ed-Fi API 8.1)
-  - [MetaEd documentation](https://docs.ed-fi.org/reference/metaed), including the Cookbook, the Language
-    Specification and [MetaEd for Continuous
-    Integration](https://docs.ed-fi.org/reference/metaed/metaed-for-continuous-integration)
-  - [Ed-Fi Data Standard Extension Framework Best
-    Practices](https://docs.ed-fi.org/reference/data-exchange/extensions-framework/)
-  - The `review-model-pr` skill in
-    [AI-Tools-for-Ed-Fi-SDLC](https://github.com/Ed-Fi-Alliance-OSS/AI-Tools-for-Ed-Fi-SDLC)
-  - The client skills PRD in this repository ([prd.md](prd.md)); the extension skills are a separate product,
-    for API hosts, in the same repository
+- **Version**: 1.0.0
 
 ## 1. Product overview
 
@@ -81,39 +66,51 @@ existing core resource (Student Transcript).
 ## 2. System context
 
 - Skills are static files in this repository, consumed locally by AI coding harnesses. No hosted service.
-- **Target platform:** Ed-Fi API 8.1 and later, with Data Standard 5.2 or 6.1; Ed-Fi API 8.1 supports both.
+- **Target platform:** Ed-Fi API 8.1 and later, with Data Standard 5.x or 6.x; Ed-Fi API 8.1 supports both.
   The first release is tested with 5.2, and 6.1 follows. ODS/API 7.3 may be added later (see section 6).
-- **Modeling and build:** MetaEd 4.9 or later, which produces `ApiSchema-EXTENSION.json`. The skills run the
-  MetaEd build through its command-line package (`@edfi/metaed-console`), which requires Node.js and access
-  to the Ed-Fi package feed.
-- **Deployment:** the how-to guides use the local Ed-Fi API stack from the Data Management Service
-  repository: `prepare-dms-schema.ps1` stages the core and extension schemas, `prepare-dms-claims.ps1` stages
-  the claims fragment, and `bootstrap-local-dms.ps1` provisions a clean database and seeds the Configuration
-  Service. A host's own environment loads the same inputs with its own settings: a schema directory with a
-  manifest, a database provisioned with `api-schema-tools`, and the claims fragments in the Configuration
-  Service's claims directory. The schema and claims load only into empty databases, so any change to an
-  installed extension needs a new database and reloading the data.
+- **Modeling and build:** MetaEd 4.9+, which produces `ApiSchema-EXTENSION.json`. Later versions are expected
+  to remain compatible, and the user chooses and installs the MetaEd version. The skills run the MetaEd build
+  through its command-line package (`@edfi/metaed-console`), which requires Node.js and access to the Ed-Fi
+  package feed.
+- **Deployment:** the how-to guides use the local Ed-Fi API stack from the [Ed-Fi API
+  v8.x](https://github.com/Ed-Fi-Alliance-OSS/Data-Management-Service) repository: `prepare-dms-schema.ps1`
+  stages the core and extension schemas, `prepare-dms-claims.ps1` stages the claims fragment, and
+  `bootstrap-local-dms.ps1` provisions a clean database and seeds the Configuration Service. A host's own
+  environment loads the same inputs with its own settings: a schema directory with a manifest, a database
+  provisioned with `api-schema-tools`, and the claims fragments in the Configuration Service's claims
+  directory. The schema and claims load only into empty databases, so any change to an installed extension
+  needs a new database and reloading the data.
 - **Security:** new resources are added to the claims hierarchy through a claims fragment, with claim URIs of
   the form `http://ed-fi.org/identity/claims/{projectEndpointName}/{resourceName}`. Placement in the
   hierarchy decides which claim sets inherit access.
 - **Development environment:** Ed-Fi API 8.1 with Data Standard 5.2 or 6.1, running locally as in the how-to
   guides.
 
+> [!Tip]
+> Ed-Fi API v8.1 has out of the box support for Data Standard versions 5.2 and 6.1. The skill should work just
+> as well with other minor versions in the 5.x and 6.x line, but testing will be restricted to the current
+> releases only.
+
 ## 3. Functional requirements
 
 ### 3.1 Extension skill foundation
 
-- **FR-EXT-1:** The product SHALL provide an extension skill whose entry file covers when to extend, the
+- **FR-EXT-1:** The product shall provide an Agent Skill adhering to the [Agent Skills
+  specification](https://agentskills.io/specification).
+- **FR-EXT-2:** The product SHALL provide an extension skill whose entry file covers when to extend, the
   end-to-end flow (design, model, build, stage, secure, start, verify) and routing to detailed guidance.
-- **FR-EXT-2:** The skill SHALL first check whether the need can be met by existing core entities,
+- **FR-EXT-3:** The skill SHALL first check whether the need can be met by existing core entities,
   descriptors or descriptor values, and say so when an extension is not needed.
-- **FR-EXT-3:** The skill SHALL use progressive disclosure, loading modeling, build, deployment, security and
+- **FR-EXT-4:** The skill SHALL use progressive disclosure, loading modeling, build, deployment, security and
   verification guidance only when the task needs it.
 
 ### 3.2 Modeling
 
-- **FR-MODEL-1:** The skill SHALL guide creation of a MetaEd extension project: folder layout, `package.json`
-  (`projectName`, `projectVersion` following SemVer) and naming rules for the project name.
+- **FR-MODEL-1:** The skill SHALL guide creation of a MetaEd extension project: folder layout and `package.json`
+  (`projectName`, and `projectVersion` following SemVer). The project name SHALL start with
+  an uppercase letter, have at least two letters and contain no special characters. It is the namespace
+  that other projects use, and the API derives the extension's URL segment (`projectEndpointName`) from it in
+  kebab case, for example `SampleStudentTranscript` becomes `sample-student-transcript`.
 - **FR-MODEL-2:** The skill SHALL cover the entity kinds used in the two examples: a new association based on
   a core association, a new domain entity, new descriptors, extension of a core resource, extension of a core
   common type, and references to core entities.
@@ -138,8 +135,9 @@ existing core resource (Student Transcript).
 
 - **FR-DEPLOY-1:** The skill SHALL guide gathering the core and extension schema files in the layout the
   staging script expects.
-- **FR-DEPLOY-2:** The skill SHALL guide staging the schema, starting the stack and confirming that the
-  extension was provisioned.
+- **FR-DEPLOY-2:** The skill SHALL guide staging the schema and starting the stack. It SHALL confirm that the
+  extension was provisioned by verifying that the extension's schema file (`ApiSchema-EXTENSION.json`) was
+  created in the configured schema location.
 - **FR-DEPLOY-3:** The skill SHALL warn before any step that deletes databases or staged files, and SHALL
   state that changing an installed extension requires a clean database and reloading data through the API.
 - **FR-DEPLOY-4:** The skill SHALL also guide deployment to a host's own environment (a server, containers
@@ -180,8 +178,12 @@ existing core resource (Student Transcript).
   Standard. The claims fragment is checked by the security guidance (FR-SEC-1).
 - **FR-REVIEW-4:** The review SHALL run the MetaEd build when possible, and SHALL report findings with file
   and line, separated into blocking issues and suggestions.
-- **FR-REVIEW-5:** The extension skill and the review skill SHALL use the same modeling rules. Each skill is
-  installed on its own, so each carries a copy, and a repository check SHALL fail when the copies differ.
+- **FR-REVIEW-5:** The extension skill and the review skill SHALL use the same modeling rules and the same
+  MetaEd build guidance. Each skill is installed on its own, so each SHALL carry its own copy of these shared
+  reference files, with identical content. Each rule SHALL have a stable ID and a level: Required rules give
+  blocking issues in a review and Preferred rules give suggestions. A repository check SHALL compare the
+  copies and fail on every pull request where they differ. Contributors SHALL edit one copy and copy it over
+  the other.
 
 ### 3.8 Validation and release
 
@@ -200,7 +202,7 @@ existing core resource (Student Transcript).
 
 - **NFR-ACC-1:** Guidance SHALL be consistent with the Ed-Fi API 8.1 how-to guides and the MetaEd
   documentation. Where they are ambiguous or silent, the skill SHALL say so rather than guess.
-- **NFR-COMP-1:** Skills SHALL target Ed-Fi API 8.1 and later with MetaEd 4.9 or later. Guidance SHALL NOT
+- **NFR-COMP-1:** Skills SHALL target Ed-Fi API 8.1 and later with MetaEd 4.9+. Guidance SHALL NOT
   describe ODS/API 7.3 steps (C# extension project, SQL claims scripts, `initdev`) as applying to Ed-Fi API 8.
 - **NFR-SAFE-1:** The skill SHALL ask before running commands that delete data, change the core model or
   accept a license.
@@ -241,7 +243,14 @@ data belong to the user.
 - Indexing extension specifications in the `ed-fi-api-spec` lookup.
 - Skills cannot decide what a host's data means; the implementer remains responsible for the design.
 
-## 7. Glossary
+## 7. Open questions
+
+There are no open questions.
+
+## 8. Glossary
+
+See the [Ed-Fi Technology Reference](https://docs.ed-fi.org/reference/) for detailed information on using
+MetaEd and the Ed-Fi API.
 
 - **Agent Skill:** A packaged set of instructions and resources an AI coding harness loads on demand.
 - **Extension:** Additions to the Ed-Fi Data Standard (new entities, descriptors or properties on core
