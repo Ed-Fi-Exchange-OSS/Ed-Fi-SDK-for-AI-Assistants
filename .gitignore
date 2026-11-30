@@ -15,3 +15,6 @@ coverage/
 *.swp
 *.swo
 *~
+
+# Docker Sandbox
+shim-start.lock
