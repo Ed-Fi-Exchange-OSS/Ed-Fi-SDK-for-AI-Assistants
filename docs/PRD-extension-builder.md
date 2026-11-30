@@ -3,15 +3,16 @@
 - **Status:** Draft
 - **Owner:** Stephen Fuqua (Ed-Fi Alliance)
 - **Repository:** Ed-Fi-Exchange-OSS/Ed-Fi-SDK-for-AI-Assistants
-- **Version**: 1.0.0
+- **Version:** 1.0.0
 
 ## 1. Product overview
 
 States, districts and vendors that run an Ed-Fi API extend the Data Standard when they need data the core
 model does not hold. Building an extension takes several tools and steps that are easy to get wrong: modeling
-in MetaEd, building the API schema, staging it with the core schema, adding the new resources to the claims
-hierarchy, and restarting with a clean database. A mistake in any step leaves a resource that does not appear
-or that no client can access, and changing an installed extension means reloading data.
+in [MetaEd](https://docs.ed-fi.org/reference/metaed), building the API schema, staging it with the core
+schema, adding the new resources to the claims hierarchy, and restarting with a clean database. A mistake in
+any step leaves a resource that does not appear or that no client can access, and changing an installed
+extension means reloading data.
 
 This product is a set of **Agent Skills** that help an AI coding assistant guide an implementer through that
 process for **Ed-Fi API 8.1 and later**, and review MetaEd extension source against Ed-Fi modeling rules. The
@@ -19,16 +20,18 @@ skills run the MetaEd build from the command line and offer to fix build errors,
 model that builds before any deployment step.
 
 The first release is based on the two official how-to guides for Ed-Fi API 8.1, which together show the two
-kinds of extension: a new resource and descriptor (Alternative Education Program) and properties added to an
-existing core resource (Student Transcript).
+kinds of extension: a new resource and descriptor ([Alternative Education Program
+Example](https://docs.ed-fi.org/reference/ed-fi-api/8/how-to-guides/how-to-extend-the-ed-fi-ods-api-alternative-education-program-example/))
+and properties added to an existing core resource ([Student Transcript
+Example](https://docs.ed-fi.org/reference/ed-fi-api/8/how-to-guides/how-to-extend-the-ed-fi-ods-api-student-transcript-example/)).
 
 ### 1.1 Strategic alignment and success criteria
 
 - The Alliance provides frameworks and proofs of concept, not production-grade or prescriptive solutions.
 - Ed-Fi API 8 is the target for new implementations. Its extension workflow differs from ODS/API 7.3 (no C#
   project, no SQL claims scripts), so guidance written for 7.3 misleads assistants and implementers.
-- The extension skills complement the client skills: client skills already explain how clients read and write
-  extension resources and `_ext` properties.
+- The extension skills complement the client skills ([PRD](PRD-api-client-integrations.md)): client skills
+  already explain how clients read and write extension resources and `_ext` properties.
 - **Success criteria:**
   - Both how-to examples can be modeled, built, deployed and verified end to end from an assistant's output
     using the skills, in Claude Code and GitHub Copilot.
@@ -95,12 +98,13 @@ existing core resource (Student Transcript).
 
 ### 3.1 Extension skill foundation
 
-- **FR-EXT-1:** The product shall provide an Agent Skill adhering to the [Agent Skills
+- **FR-EXT-1:** The product SHALL provide an Agent Skill adhering to the [Agent Skills
   specification](https://agentskills.io/specification).
 - **FR-EXT-2:** The product SHALL provide an extension skill whose entry file covers when to extend, the
   end-to-end flow (design, model, build, stage, secure, start, verify) and routing to detailed guidance.
 - **FR-EXT-3:** The skill SHALL first check whether the need can be met by existing core entities,
-  descriptors or descriptor values, and say so when an extension is not needed.
+  descriptors or descriptor values, and say so when an extension is not needed, following the [Ed-Fi Data
+  Standard Extension Framework best practices](https://docs.ed-fi.org/reference/data-exchange/extensions-framework/).
 - **FR-EXT-4:** The skill SHALL use progressive disclosure, loading modeling, build, deployment, security and
   verification guidance only when the task needs it.
 
@@ -118,7 +122,8 @@ existing core resource (Student Transcript).
   collections, and documentation strings, following the Ed-Fi modeling rules in FR-REVIEW.
 - **FR-MODEL-4:** The skill SHALL NOT modify core Data Standard entities, and SHALL NOT enable MetaEd Alliance
   Mode.
-- **FR-MODEL-5:** The skill SHOULD point to the matching MetaEd Cookbook recipe for each modeling task.
+- **FR-MODEL-5:** The skill SHOULD point to the matching [MetaEd
+  Cookbook](https://docs.ed-fi.org/reference/metaed/cookbook/) recipe for each modeling task.
 
 ### 3.3 Build
 
@@ -167,8 +172,9 @@ existing core resource (Student Transcript).
 ### 3.7 Review
 
 - **FR-REVIEW-1:** The product SHALL provide a separate review skill for MetaEd extension source (`.metaed`
-  files and the project `package.json`), as `review-model-pr` is separate for the core model. It SHALL NOT
-  review the generated `ApiSchema-EXTENSION.json`.
+  files and the project `package.json`), as the `review-model-pr` skill in
+  [AI-Tools-for-Ed-Fi-SDLC](https://github.com/Ed-Fi-Alliance-OSS/AI-Tools-for-Ed-Fi-SDLC) is separate for the
+  core model. It SHALL NOT review the generated `ApiSchema-EXTENSION.json`.
 - **FR-REVIEW-2:** The review guidance SHALL adapt the `review-model-pr` checklist to extensions: build
   validity, typos and grammar, documentation completeness, identity, naming, deprecation, shared types and
   slowly changing dimensions. Items specific to the Ed-Fi-Model repository (for example the `DATASTD-` PR
@@ -182,8 +188,8 @@ existing core resource (Student Transcript).
   MetaEd build guidance. Each skill is installed on its own, so each SHALL carry its own copy of these shared
   reference files, with identical content. Each rule SHALL have a stable ID and a level: Required rules give
   blocking issues in a review and Preferred rules give suggestions. A repository check SHALL compare the
-  copies and fail on every pull request where they differ. Contributors SHALL edit one copy and copy it over
-  the other.
+  copies and fail on every pull request into `main` where they differ. Contributors SHALL edit one copy and
+  copy it over the other.
 
 ### 3.8 Validation and release
 
