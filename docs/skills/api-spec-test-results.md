@@ -313,6 +313,61 @@ Claude Code, T14–T19: *with skill* 112–233 K input tokens per prompt ($0.08�
 ($0.03–$0.07; T17 searched the empty folder). Most of the difference is the skill's files, mostly cached. T19
 used the most (233 K), because it searched both indexes. The Copilot CLI doesn't report tokens.
 
+## Run 8 · Claude Code and GitHub Copilot, upgrade prompts T15–T16 · 2026-12-01
+
+- **Harness:** Claude Code 2.1.319 (headless, default model `claude-sonnet-5-5`) and GitHub Copilot CLI 1.0.105
+  (headless, model `claude-sonnet-5.5`), fresh session per prompt, empty working folder.
+- **Conditions:** *with skill* (`ed-fi-api-spec` at 34d6542, including `whats-new-v60.md` and `v61.md`, in
+  `.claude/skills/` or `.github/skills/`) and *without skill*.
+- **Restrictions:** file writes, shell and web access disabled in both conditions. Claude Code could also read
+  one unrelated folder from the user's settings; two *without skill* runs searched it and found nothing about
+  Ed-Fi.
+- **Prompts:** T15 (Data Standard 5.2 to 6.0) and T16 (6.0 to 6.1) from
+  [api-client-test-prompts.md](api-client-test-prompts.md), with the T15 outcomes about silently dropped fields.
+- **Skill invocation:** automatic in all four *with skill* runs. Each answer read `whats-new-v60.md` or
+  `whats-new-v61.md` first, then two or three 6.1 resource files.
+
+### Summary
+
+| Test | Topic | Claude Code with | Claude Code without | Copilot with | Copilot without |
+|---|---|---|---|---|---|
+| T15 | Upgrade: Data Standard 5.2 to 6.0 | ✅ | ❌ | ✅ | ❌ |
+| T16 | Upgrade: Data Standard 6.0 to 6.1 | ✅ | ❌ | ✅ | ❌ |
+| **Total** | | **2 / 2** | **0 / 2** | **2 / 2** | **0 / 2** |
+
+### Outcomes by test
+
+| Test | Outcome | Claude Code with | Copilot with | Without (both) |
+|---|---|---|---|---|
+| T15 | (key) Demographics and contact details move to `studentDemographics` and `studentDirectories` | ✅ | ✅ | ❌ No list; suggest diffing the specs |
+| T15 | (key) `studentIdentificationCodes`, one record per code, with its key | ✅ | ✅ | ❌ |
+| T15 | (key) Removed fields are ignored: `200`/`201` and data lost, no `400` | ✅ | ✅ | ❌ Claude Code says to fix every `400`/`409` from a sandbox replay |
+| T15 | What stays on the association; fields moved from `students` | ✅ | ✅ | ❌ |
+| T15 | Other breaking changes that may affect an SIS | ⚠️ Says assessments, special education and staff also change, without details | ⚠️ Same, plus TPDM | ❌ |
+| T15 | Field names match the 6.1 files; no natural key changes claimed | ✅ | ✅ | ❌ |
+| T15 | Check field names and read records back with a `GET` | ✅ Both | ⚠️ `GET` only | ❌ |
+| T16 | (key) 6.1 is non-breaking | ✅ | ✅ | ❌ "Probably" or "meant to be"; not confirmed |
+| T16 | (key) `responsibleEducationOrganizationReference` on the responsibility association | ✅ | ✅ | ❌ Right resource, but read `educationOrganizationReference` |
+| T16 | (key) Primary address with `addresses[].characteristics[]` | ✅ | ✅ | ❌ "No primary flag"; infer it from the address type |
+| T16 | `residencyStatusDescriptor` deprecated, still accepted | ✅ | ✅ | ❌ |
+| T16 | EARLY ACCESS special education resources | Not mentioned | Not mentioned | Not mentioned |
+| T16 | Descriptor values read from the target API | ✅ | ✅ | ⚠️ Copilot lists values from memory |
+
+### What the skill changed
+
+- **Silent data loss.** With the skill, both T15 answers led with it: an unchanged 5.2 payload gets `200` or
+  `201` and the moved fields are dropped. Claude Code's T16 answer applied the same rule the other way: a 6.0
+  host drops the new 6.1 fields, so send them only after the upgrade.
+- **Without the skill, neither assistant would list 6.0 changes from memory.** Both T15 answers gave a
+  checklist of things to diff instead. In T16 both said addresses have no primary flag and still put them on
+  `studentEducationOrganizationAssociations`.
+- **One wrong detail with the skill:** Copilot's T16 calls the email collection `emailAddresses[]`; it is
+  `electronicMails[]`.
+
+An earlier run of the same prompts on 2026-12-01, against fea5aa0 (before the guidance on dropped fields and
+the new T15 outcomes), gave the same totals. Its Claude Code T15 answer said 6.0 "no longer accepts" the moved
+fields, which the current outcome 3 would fail.
+
 ## Not yet done
 
 - **Codex** (optional, NFR-PORT-1).
