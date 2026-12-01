@@ -48,8 +48,12 @@ The request itself is wrong. Common causes:
 - A date is not `YYYY-MM-DD`.
 - A string exceeds the schema's maximum length.
 - A descriptor value is malformed or does not exist in the target API.
-- An unknown property name (often a casing mistake: Ed-Fi uses camelCase).
 - A query parameter is not a property of the resource.
+
+An unknown property name in the body (a typo, a casing mistake such as `FirstName`, or a field removed in a
+newer Data Standard) is **not** a `400`: the API ignores it, returns success and drops the value. It shows up
+as a `400` "is required" only when the misnamed property is a required one. Check names against the spec, and
+read records back with a `GET` to confirm that optional fields landed.
 
 Each key in `validationErrors` is a JSON path to the offending field. Fix the data at the source;
 resending it unchanged will fail again.
