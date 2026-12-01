@@ -13,6 +13,11 @@ guidelines (`x.y.z`).
   192 resources (5.2 has 153); student and staff demographics, contact information and identification codes
   move to their own resources, and TPDM moves into the `ed-fi` namespace. The generator takes
   `--data-standard` for synonyms that differ by version, such as "address".
+- **`ed-fi-api-spec` skill: upgrade guides for 5.2 to 6.0 and 6.0 to 6.1** (`whats-new-v60.md`,
+  `whats-new-v61.md`), each with a migration checklist. Built from the Ed-Fi "What's New", "API Changes" and
+  migration guide pages and checked against the 5.2 and 6.1 specifications, which add changes those pages
+  leave out (education organization identification codes, student `visas` and `identificationDocuments`,
+  EPDM rating renames) and correct some field names.
 - **`ed-fi-extension-builder` skill:** guidance for extending the Data Standard on Ed-Fi API 8.1 and newer:
   deciding whether an extension is needed, modeling it in MetaEd (new entities, associations, descriptors,
   additions to core resources and common types), running the MetaEd build from the command line, fixing build

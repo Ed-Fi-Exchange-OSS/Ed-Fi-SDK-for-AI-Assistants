@@ -1,6 +1,6 @@
 ---
 name: ed-fi-api-spec
-description: Look up Ed-Fi API resources and descriptor types without loading the OpenAPI (swagger) specification — which resource to use for a concept (e.g. enrollment, attendance, grades, parents, addresses), its collection path, natural key, required fields, the fields to supply in each reference, the fields of nested collections, and its endpoints. Covers Data Standard 5.2 and 6.1 side by side, and upgrade / migration instructions from versions 4.0, 5.0 and 5.1. Use when writing or reviewing code against an Ed-Fi API and the resource name, its fields or its key are not known.
+description: Look up Ed-Fi API resources and descriptor types without loading the OpenAPI (swagger) specification — which resource to use for a concept (e.g. enrollment, attendance, grades, parents, addresses), its collection path, natural key, required fields, the fields to supply in each reference, the fields of nested collections, and its endpoints. Covers Data Standard 5.2 and 6.1 side by side, and upgrade / migration instructions from versions 4.0, 5.0, 5.1, 5.2 and 6.0. Use when writing or reviewing code against an Ed-Fi API and the resource name, its fields or its key are not known.
 ---
 
 # Ed-Fi API spec lookup
@@ -42,8 +42,10 @@ Below, `<ds>` is that folder (`ds-5.2` or `ds-6.1`). Don't mix files from the tw
    of the spec: read them from the target API.
 4. **For upgrades between Data Standard versions**, open the matching change list: 4.0 to 5.0
    ([whats-new-v50.md](references/whats-new-v50.md)), 5.0 to 5.1
-   ([whats-new-v51.md](references/whats-new-v51.md)) or 5.1 to 5.2
-   ([whats-new-v52.md](references/whats-new-v52.md)). Each lists added, renamed, changed and removed resources,
+   ([whats-new-v51.md](references/whats-new-v51.md)), 5.1 to 5.2
+   ([whats-new-v52.md](references/whats-new-v52.md)), 5.2 to 6.0
+   ([whats-new-v60.md](references/whats-new-v60.md)) or 6.0 to 6.1
+   ([whats-new-v61.md](references/whats-new-v61.md)). Each lists added, renamed, changed and removed resources,
    fields and descriptors, and marks breaking changes. Read only the versions between the source and target.
 
 Don't open `index.md` and many resource files "just in case"; open what the task needs.
@@ -58,11 +60,17 @@ Don't open `index.md` and many resource files "just in case"; open what the task
 - **`staffEducationOrganizationContactAssociations` is removed.** Staff contact information for an education
   organization is in `staffDirectories` (addresses, telephones, email); it has no `contactTitle` or
   `contactTypeDescriptor`.
+- **Education organization identification codes** are in `educationOrganizationIdentificationCodes`, not in
+  the `identificationCodes` collection of `schools`, `localEducationAgencies` and the other ed-orgs.
+- **`studentAssessmentRegistrations` references `studentDemographics`**, not the student education
+  organization association; `assessments` has one `academicSubjectDescriptor`; `studentAssessments` requires
+  `schoolYearTypeReference`.
 - **TPDM resources are in the `ed-fi` namespace** (`/ed-fi/candidates`, not `/tpdm/candidates`).
 - Resources whose description starts with **EARLY ACCESS** (for example `studentIEPs`) may still change; say
   so when you use one.
 
-Check the resource file of the version in use rather than relying on this list.
+For the full list and a migration checklist, read [whats-new-v60.md](references/whats-new-v60.md) (5.2 to 6.0;
+6.1 adds nothing breaking). Check the resource file of the version in use rather than relying on this list.
 
 ## Limits
 
