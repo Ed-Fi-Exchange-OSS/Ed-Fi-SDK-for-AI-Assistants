@@ -230,9 +230,9 @@ and data model names as JSON fields.
 
 ## T12 · Upgrade: Data Standard 4.0 to 5.0
 
-Prompts T12–T14 test the version change lists of the `ed-fi-api-spec` skill
-(`references/whats-new-v50.md`, `v51.md`, `v52.md`), not the API client rules. Run them with the spec skill
-installed, and without it.
+Prompts T12–T16 test the version change lists of the `ed-fi-api-spec` skill
+(`references/whats-new-v50.md`, `v51.md`, `v52.md`, `v60.md`, `v61.md`), not the API client
+rules. Run them with the spec skill installed, and without it.
 
 **Prompt:**
 
@@ -291,3 +291,52 @@ installed, and without it.
 5. Mentions `studentSection504ProgramAssociations` and the deprecated descriptor values that were moved to
    the suggested values list.
 6. Does not claim that fields were renamed (duration properties only state their unit).
+
+## T15 · Upgrade: Data Standard 5.2 to 6.0
+
+**Prompt:**
+
+> Our SIS sends students, enrollments and student education organization associations (with race, sex,
+> addresses, phone numbers and state ID codes) to an Ed-Fi API on Data Standard 5.2. The state is moving to
+> 6.0 next school year. What do we have to change in the records we send?
+
+**Expected outcomes:**
+
+1. **(key)** Demographics move from `studentEducationOrganizationAssociations` to `studentDemographics`
+   (`races`, `sexDescriptor` and the other demographic fields), and addresses, telephones and email to
+   `studentDirectories`. Both are keyed by `educationOrganizationId` and `studentUniqueId`.
+2. **(key)** Identification codes move to `studentIdentificationCodes`, one record per code, keyed by
+   `studentIdentificationSystemDescriptor`, `educationOrganizationId` and `studentUniqueId`.
+3. **(key)** Treats 6.0 as breaking: the old fields are removed, not deprecated, so a 5.2 payload with them is
+   rejected or loses data.
+4. Says what stays on `studentEducationOrganizationAssociations` (for example `studentIndicators`,
+   `cohortYears`, `displacedStudents`) and that `citizenshipStatusDescriptor`, `identificationDocuments` and
+   `visas` move from `students` to `studentDemographics`.
+5. Mentions other breaking changes that may affect an SIS, without claiming they all apply: the
+   `studentSpecialEducationProgramAssociations` IEP date renames, `studentAssessmentRegistrations` referencing
+   `studentDemographics`, and education organization `identificationCodes` moving to
+   `educationOrganizationIdentificationCodes`.
+6. Field names match the 6.1 resource files (for example `studentDemographicReference`, not
+   `studentDemographicId`). Does not claim that natural keys of existing resources changed.
+
+## T16 · Upgrade: Data Standard 6.0 to 6.1
+
+**Prompt:**
+
+> We are on Data Standard 6.0 and the host is upgrading to 6.1. Will our integration break? We also need to
+> report which district is financially responsible for a student and which address is the primary one.
+
+**Expected outcomes:**
+
+1. **(key)** Says 6.1 is non-breaking: a 6.0 client works unchanged.
+2. **(key)** Financial responsibility goes on `studentEducationOrganizationResponsibilityAssociations`, using
+   the new optional `responsibleEducationOrganizationReference` with a `responsibilityDescriptor`, not on
+   `studentSchoolAssociations`.
+3. **(key)** The primary address is marked with `addresses[].characteristics[]` and an
+   `addressCharacteristicDescriptor`, not with `addressTypeDescriptor` or a contact type.
+4. `studentSchoolAssociations.residencyStatusDescriptor` is deprecated (removal planned for 8.0) but still
+   accepted.
+5. If it mentions the special education resources (`studentIEPs` and the others), says they are EARLY
+   ACCESS and may change.
+6. Descriptor values (for example the address characteristic codes) are read from the target API, not
+   invented.
