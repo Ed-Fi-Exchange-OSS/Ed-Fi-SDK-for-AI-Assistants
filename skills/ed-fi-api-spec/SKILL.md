@@ -69,8 +69,10 @@ Don't open `index.md` and many resource files "just in case"; open what the task
 - Resources whose description starts with **EARLY ACCESS** (for example `studentIEPs`) may still change; say
   so when you use one.
 
-For the full list and a migration checklist, read [whats-new-v60.md](references/whats-new-v60.md) (5.2 to 6.0;
-6.1 adds nothing breaking). Check the resource file of the version in use rather than relying on this list.
+The API ignores unknown properties, so a removed field in a 5.2 payload is dropped without an error; only
+missing required fields get a `400`. For the full list and a migration checklist, read
+[whats-new-v60.md](references/whats-new-v60.md) (5.2 to 6.0; 6.1 adds nothing breaking). Check the resource
+file of the version in use rather than relying on this list.
 
 ## Limits
 

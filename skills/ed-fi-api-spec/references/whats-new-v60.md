@@ -21,6 +21,31 @@ below are from the API specifications, checked against `ds-5.2` and `ds-6.1`; th
 8. TPDM / EPDM: change `/tpdm/...` paths to `/ed-fi/...` and descriptor namespaces from
    `uri://tpdm.ed-fi.org/` to `uri://ed-fi.org/`; apply the renamed and removed fields below (B).
 9. Widen local storage for the lengthened string fields.
+10. Test the write path: after the first 6.0 loads, `GET` the records back and compare them with what was
+    sent. Don't rely on `400` responses to find the fields you missed (see below).
+
+## Most 5.2 payloads fail silently
+
+The Ed-Fi API ignores properties it does not know (it allows over-posting). A removed or renamed field in a
+5.2 payload is therefore dropped without an error: the `POST` returns `200` or `201` and the data is lost.
+Only a missing required field or reference gets a `400`.
+
+| A 5.2 payload sent unchanged to 6.0 | Result |
+|---|---|
+| Demographics, addresses, telephones, email, identification codes on `studentEducationOrganizationAssociations` or `staffs`; `citizenshipStatusDescriptor`, `identificationDocuments`, `visas` on `students` | Accepted, those fields dropped |
+| `identificationCodes` on `schools` and other education organizations | Accepted, dropped |
+| `lastEvaluationDate`, `iepReviewDate` on `studentSpecialEducationProgramAssociations` | Accepted, dropped |
+| `parentObjectiveAssessmentReference` on `objectiveAssessments` | Accepted, dropped |
+| `candidates` `genderDescriptor`, `economicDisadvantaged`; `minRating` / `maxRating` on evaluations | Accepted, dropped |
+| `assessments` with `academicSubjects` only | `400`: `academicSubjectDescriptor` is required |
+| `studentAssessments` without `schoolYearTypeReference` | `400` |
+| `studentAssessmentRegistrations` with `studentEducationOrganizationAssociationReference` | `400`: `studentDemographicReference` is required |
+| `disciplineActions` without `studentDisciplineIncidentBehaviorAssociations` | `400` |
+| Rating `results[]` with `rating` instead of `numericRating`; `candidates` without `sexDescriptor` | `400` |
+| `staffEducationOrganizationContactAssociations`, or any `/tpdm/` path | `404` |
+
+A typo in an optional field name is lost the same way. Check every field name against the 6.x resource file
+before sending, and verify with a `GET`.
 
 A client that splits one 5.2 record into several 6.0 records should send the new records after the parent
 (`students`, `staffs`, the education organization) exists, and treat each as its own upsert.

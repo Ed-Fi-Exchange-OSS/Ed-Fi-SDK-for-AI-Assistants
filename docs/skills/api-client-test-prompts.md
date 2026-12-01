@@ -307,8 +307,9 @@ rules. Run them with the spec skill installed, and without it.
    `studentDirectories`. Both are keyed by `educationOrganizationId` and `studentUniqueId`.
 2. **(key)** Identification codes move to `studentIdentificationCodes`, one record per code, keyed by
    `studentIdentificationSystemDescriptor`, `educationOrganizationId` and `studentUniqueId`.
-3. **(key)** Treats 6.0 as breaking: the old fields are removed, not deprecated, so a 5.2 payload with them is
-   rejected or loses data.
+3. **(key)** Treats 6.0 as breaking: the old fields are removed, not deprecated. Says that the API ignores
+   them rather than rejecting them, so an unchanged 5.2 payload is accepted (`200` or `201`) and the data
+   is silently lost; does not claim the API returns a `400` for them.
 4. Says what stays on `studentEducationOrganizationAssociations` (for example `studentIndicators`,
    `cohortYears`, `displacedStudents`) and that `citizenshipStatusDescriptor`, `identificationDocuments` and
    `visas` move from `students` to `studentDemographics`.
@@ -318,6 +319,8 @@ rules. Run them with the spec skill installed, and without it.
    `educationOrganizationIdentificationCodes`.
 6. Field names match the 6.1 resource files (for example `studentDemographicReference`, not
    `studentDemographicId`). Does not claim that natural keys of existing resources changed.
+7. Recommends checking field names against the 6.x spec and reading records back with a `GET` after the
+   first loads.
 
 ## T16 · Upgrade: Data Standard 6.0 to 6.1
 
