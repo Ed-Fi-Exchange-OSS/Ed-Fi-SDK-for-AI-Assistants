@@ -4,7 +4,7 @@
 
 <#
 .SYNOPSIS
-    Runs test prompts T12, T13 and T14 from docs/skills/api-client-test-prompts.md
+    Runs test prompts T12 to T16 from docs/skills/api-client-test-prompts.md
     through Claude Code, one fresh session per prompt.
 
 .DESCRIPTION
@@ -37,6 +37,8 @@ $prompts = [ordered]@{
     'T12' = 'We''re upgrading our Ed-Fi integration from Data Standard 4.0 to 5.0. What do we have to change in the records we send?'
     'T13' = 'We''re moving from Data Standard 5.0 to 5.1. Will our existing integration break, and what is new?'
     'T14' = 'Our SIS needs to report dual credit courses and assessment registrations. We are on Data Standard 5.1. What does 5.2 add, and does upgrading break anything?'
+    'T15' = 'Our SIS sends students, enrollments and student education organization associations (with race, sex, addresses, phone numbers and state ID codes) to an Ed-Fi API on Data Standard 5.2. The state is moving to 6.0 next school year. What do we have to change in the records we send?'
+    'T16' = 'We are on Data Standard 6.0 and the host is upgrading to 6.1. Will our integration break? We also need to report which district is financially responsible for a student and which address is the primary one.'
 }
 
 if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
